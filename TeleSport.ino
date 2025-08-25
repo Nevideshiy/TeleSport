@@ -413,7 +413,7 @@ static void pongtitle()
 //   }
 //   else if (playerTwoScore == 11)
 //   {
-//     gameState = 17;
+//     gameState = 1;
 //   }
 // }
 
