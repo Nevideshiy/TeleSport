@@ -1,99 +1,79 @@
-static void pong1player()
+int pongMode = 0;
+
+int triWidthPosition;
+int triHeightPosition;
+
+const uint8_t PROGMEM pongLogo[] = {
+    64, 25,
+    0x00, 0xe0, 0x18, 0x04, 0x06, 0x02, 0x01, 0xc1, 0xa1, 0xe1, 0x01, 0x01, 0x02, 0x06, 0x0c, 0xfe, 0x02, 0x03, 0x01, 0x01, 0x03, 0x02, 0x06, 0x0c, 0x1c, 0x76, 0xc1, 0x01, 0x01, 0x03, 0x0e, 0x3c, 0x70, 0xe0, 0xc0, 0x80, 0x00, 0x00, 0xf0, 0x1e, 0x03, 0x01, 0x01, 0x03, 0x0e, 0xfc, 0x06, 0x02, 0x02, 0x03, 0x01, 0x81, 0x81, 0x81, 0x81, 0x81, 0x81, 0x82, 0xc2, 0xe2, 0xfc, 0xf0, 0xe0, 0x80, 
+    0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0xf0, 0xf0, 0x98, 0x08, 0x0c, 0x06, 0x03, 0x00, 0xf8, 0xfc, 0x7c, 0x38, 0xc0, 0x00, 0x00, 0x00, 0x00, 0xc7, 0x38, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x03, 0x07, 0x0e, 0x0f, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0x1f, 0x00, 0x00, 0x00, 0x00, 0x7f, 0xc7, 0xc7, 0x87, 0x07, 0x07, 0x0f, 0x0f, 0x1f, 0x17, 0xe7, 0x87, 0x03, 0x01, 
+    0x01, 0x1f, 0x70, 0xc0, 0xc0, 0xc0, 0xe0, 0xf8, 0xff, 0xff, 0x3f, 0x03, 0x0c, 0x18, 0x30, 0x60, 0x40, 0xc1, 0xc3, 0xc2, 0xc3, 0xc1, 0xc0, 0xe0, 0xf8, 0xfe, 0x61, 0x40, 0x40, 0x40, 0xc0, 0xfe, 0xff, 0xfe, 0xfc, 0xf0, 0x70, 0x20, 0x60, 0xc0, 0xc0, 0xc0, 0xf0, 0xfe, 0xf9, 0xe0, 0x60, 0x20, 0x40, 0x40, 0xc0, 0xc0, 0xc0, 0xc0, 0xc0, 0xc0, 0xe0, 0xe0, 0xf0, 0xfe, 0x7f, 0x7f, 0x3f, 0x1c, 
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
+    };
+
+unsigned char const pongRight[] PROGMEM =
 {
-  arduboy.setCursor(20, 0); //score
-  arduboy.print(playerOneScore);
+  4, 5,
+  // 0
+  0x1f, 0x0e, 0x04, 0x00, 
+};
 
-  arduboy.setCursor(101, 0);
-  arduboy.print(playerTwoScore);
-  
-  arduboy.fillRect(hollowBallX, hollowBallY, hollowBallSize, hollowBallSize, WHITE); //draw the hollow ball
-  arduboy.fillRect(playerOneRacketX, playerOneRacketY, racketWidth, racketHeight, WHITE); //draw the player one racket
-  arduboy.fillRect(playerTwoRacketX, playerTwoRacketY, racketWidth, racketHeight, WHITE); //draw the player two racket
 
-  //Hollow Ball Rules
-  if(hollowBallRightSpeed == 1) 
-  {
-    hollowBallX += 1;
-  }
-  if(hollowBallRightSpeed == -1) 
-  {
-    hollowBallX -= 1;
-  }
-   
-  if(hollowBallDownSpeed == 1) 
-  {
-    hollowBallY += 1;
-  }  
-  if(hollowBallDownSpeed == -1) 
-  {
-    hollowBallY -= 1;
-  }
+static void pongTitle()
+{
+   Sprites::drawOverwrite(33, 8, pongLogo, 0);
+
+   arduboy.setCursor(40, 40);
+   arduboy.print("1 player");
+
+   arduboy.setCursor(37, 55);
+   arduboy.print("2 players");
+
+   if(arduboy.justPressed(DOWN_BUTTON) && pongMode != 1)
+   {
+      pongMode++;
+   }
+
+   if(arduboy.justPressed(UP_BUTTON) && pongMode != 0)
+   {
+      pongMode--;
+   }
+
+   if(pongMode == 0)
+   {
+      triWidthPosition = 32;
+      triHeightPosition = 41;
+
+      if(arduboy.justPressed(A_BUTTON))
+      {
+         gameState = 7;
+      }
       
-  if(hollowBallY == 0) 
-  {
-    hollowBallDownSpeed = 1;
-  }  
-  if (hollowBallY + 9/5 == 63) //9/5 - special value for bouncing 
-  {
-    hollowBallDownSpeed = -1;
-  }
-  
-  if(hollowBallX == playerOneRacketX + racketWidth && playerOneRacketY < hollowBallY + hollowBallSize && playerOneRacketY + racketHeight > hollowBallY) 
-  {
-    hollowBallRightSpeed = 1;
-  }
-   
-  if(hollowBallX + hollowBallSize == playerTwoRacketX && playerTwoRacketY < hollowBallY + hollowBallSize && playerTwoRacketY + racketHeight > hollowBallY) 
-  {
-    hollowBallRightSpeed = -1;
-  }
+   }
 
-  if(hollowBallX < -10) 
-  {
-    hollowBallX = 64;
-    playerTwoScore += 1;
-  }
-  if(hollowBallX > 130) 
-  {
-    hollowBallX = 64;
-    playerOneScore += 1;
-  }
+   if(pongMode == 1)
+   {
+      triWidthPosition = 29;
+      triHeightPosition = 56;
 
-  //racket rules
-  if (arduboy.pressed(UP_BUTTON) && playerOneRacketY > 0) 
-  {
-    playerOneRacketY -= 1;
-  }
-  if (arduboy.pressed(DOWN_BUTTON) && playerOneRacketY + racketHeight < 63) 
-  {
-    playerOneRacketY += 1;
-  }
+      if(arduboy.justPressed(A_BUTTON))
+      {
+         gameState = 9;
+      }
+   }
 
-  //AI
-  if(hollowBallY != random(0,15) && hollowBallY != random(0,15) && hollowBallY != random(0,15) && hollowBallY != random(22,37) && hollowBallY != random(22,37) && hollowBallY != random(22,37) && hollowBallY != random(50,65) && hollowBallY != random(50,165) && hollowBallY != random(50,65))
-  {
-    if(hollowBallY < playerTwoRacketY) 
-    {
-      playerTwoRacketY -= 1;
-    }
-  }
-  else
-  {
-    playerTwoRacketY += 2;
-  }
- 
-  if(hollowBallY + hollowBallSize > playerTwoRacketY + racketHeight) 
-  {
-    playerTwoRacketY += 1;
-  }
+   Sprites::drawOverwrite(triWidthPosition, heightOfTri, pongRight, 0);
+}
 
-  //result 
-  if (playerOneScore == 11)
-  {
-    gameState = 18;
-  }
-  else if (playerTwoScore == 11)
-  {
-    gameState = 17;
-  }
+static void pong1Player()
+{
+   arduboy.setCursor(37, 55);
+   arduboy.print("1 player");
+
+}
+
+static void pong2Players()
+{
+   arduboy.setCursor(37, 55);
+   arduboy.print("2 players");
 }
